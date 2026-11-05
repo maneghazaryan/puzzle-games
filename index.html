@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="A collection of logic puzzles: Minesweeper, Sudoku, Queens, Tetris, Tango, Zip, Patches, Towers, Japanese Crossword and Tic-Tac-Toe.">
+    <meta name="theme-color" content="#0D0F1E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <title>Puzzles</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0D0F1E; }
+      /* The canvas always fills the window; the app lays itself out for portrait or landscape. */
+      #unity-canvas {
+        position: fixed; inset: 0; width: 100%; height: 100%; background: #0D0F1E;
+        outline: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+      }
+      #loading {
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #F3F4FF;
+      }
+      #loading img { width: 112px; height: 112px; }
+      #loading .title { margin-top: 16px; font-size: 32px; font-weight: 700; }
+      #loading .bar { width: 240px; height: 10px; border-radius: 5px; background: #21254A; overflow: hidden; margin-top: 24px; }
+      #loading .fill { width: 0; height: 100%; background: #7C5CFF; transition: width 0.2s; }
+      #loading .text { margin-top: 12px; color: #A3A9D3; font-size: 16px; text-align: center; padding: 0 24px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">
+      <img src="logo.png" alt="">
+      <div class="title">Puzzles</div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="text" id="loading-text">Loading…</div>
+    </div>
+    <script src="Build/Web.loader.js"></script>
+    <script>
+      const canvas = document.querySelector("#unity-canvas");
+      // Right-click places marks in some puzzles; never show the browser menu over the game.
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: "Build/Web.data.unityweb",
+        frameworkUrl: "Build/Web.framework.js.unityweb",
+        codeUrl: "Build/Web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Mog",
+        productName: "Puzzles",
+        productVersion: "1.0",
+      }, (progress) => {
+        document.getElementById("fill").style.width = Math.round(progress * 100) + "%";
+      }).then(() => {
+        document.getElementById("loading").remove();
+        canvas.focus();
+      }).catch((message) => {
+        document.getElementById("loading-text").textContent = "Could not load the game: " + message;
+      });
+    </script>
+  </body>
+</html>
